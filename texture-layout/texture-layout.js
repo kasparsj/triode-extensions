@@ -92,11 +92,15 @@
       if (data?.type !== 'render') return;
       queue = queue.then(async () => {
         try {
-          const parameters = { ...defaults, ...data.parameters };
-          for (const input of inputs) {
-            if (!isValid(input, parameters[input.id])) throw new Error(`Invalid value for ${input.id}.`);
+          const { parameters = {} } = data;
+          if (!parameters || typeof parameters !== 'object' || Array.isArray(parameters)) {
+            throw new Error('Expected a parameters object.');
           }
-          drawMosaic(frameContext, parameters);
+          const values = { ...defaults, ...parameters };
+          for (const input of inputs) {
+            if (!isValid(input, values[input.id])) throw new Error(`Invalid value for ${input.id}.`);
+          }
+          drawMosaic(frameContext, values);
           const bitmap = await createImageBitmap(frameCanvas);
           port.postMessage({ type: 'frame', bitmap }, [bitmap]);
         } catch (error) {
