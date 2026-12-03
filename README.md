@@ -15,6 +15,27 @@ The canvas iterates `z = z² + c` from `z = 0` until the magnitude exceeds 2 or 
 | `centerX` | `-1` | Real coordinate at the center |
 | `centerY` | `0` | Imaginary coordinate at the center, with positive values up |
 
+## Texture Layout
+
+Open the [Texture Layout viewer](texture-layout/) to build a repeatable mosaic. The seed generates 128 small two-color tiles, mirrors each tile in both directions, and packs them into an atlas. Each cell of a mirrored grid picks one tile from the atlas.
+
+| Parameter | Default | Effect |
+| --- | ---: | --- |
+| `seed` | `42` | Integer from 0 to 65535 that selects the tile patterns and layout |
+| `density` | `12` | Number of cells per side, from 4 to 32 inclusive |
+
+The technique comes from the [hy spinning box](https://github.com/kasparsj/hy/blob/a9f40c7af4563f07f337dada044c599a543d7c89/examples/three/tx-layout.js) and its [cell-to-atlas shader](https://github.com/kasparsj/hy/blob/a9f40c7af4563f07f337dada044c599a543d7c89/src/shaders/tex/texlayout.frag). This version draws with Canvas 2D and uses a seeded color palette and an adjustable grid. The standalone viewer shows the flat texture. The Triode preset wraps it around a rotating box.
+
+In the Playground, try the default mosaic with:
+
+```js
+await s0.initExtension('https://kasparsj.github.io/triode-extensions/texture-layout/', () => ({
+  seed: 42, density: 12,
+}));
+src(s0).out(o0);
+render(o0);
+```
+
 ## Connect a sketch to Triode
 
 In the Playground, initialize a source slot with the URL of a hosted sketch. Then use that source like any other texture.
@@ -27,7 +48,7 @@ render(o0);
 
 The Playground runs the page in a sandboxed iframe and sends a `triode-extension-connect` message with a `MessagePort`. The sketch should accept that message from its parent window. On the port, the Playground sends `{ type: 'render', parameters }` with an object of scalar values. The sketch answers with `{ type: 'frame', bitmap }` and transfers the `ImageBitmap`, or sends `{ type: 'error', message }` if rendering fails.
 
-Mandelbrot returns one 640 × 480 frame per valid request, in request order. Omitted parameters use the defaults above. The Playground requests the first frame when the page loads and requests another when the parameter values change.
+Mandelbrot returns 640 × 480 frames and Texture Layout returns 512 × 512 frames. Each sketch answers valid requests in order and uses its defaults for omitted parameters. The Playground requests the first frame when the page loads and requests another when the parameter values change.
 
 ## License
 

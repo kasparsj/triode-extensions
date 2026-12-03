@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Texture Layout · Triode Extensions</title>
+  <link rel="icon" href="data:,">
+  <script defer src="texture-layout.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #171717;
+      color: #f2f1e9;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    body { margin: 0; }
+    main { max-width: 40rem; margin: 2rem auto; padding: 0 1.25rem; }
+    a { color: inherit; text-underline-offset: .25em; }
+    h1 { margin: 1rem 0; font: 400 clamp(2.5rem, 8vw, 4rem)/1 Georgia, serif; }
+    canvas { display: block; width: 100%; height: auto; background: #252525; }
+    #controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+      gap: .75rem;
+      margin-top: 1.25rem;
+    }
+    label { display: grid; gap: .25rem; }
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      border: 1px solid #6b6b67;
+      border-radius: .2rem;
+      padding: .5rem .65rem;
+      background: #252525;
+      color: inherit;
+      font: inherit;
+    }
+    input[aria-invalid="true"] { border-color: #ffac9e; }
+    footer { margin-top: 1.75rem; color: #bebdb5; font-size: .875rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="../">Triode Extensions</a>
+    <h1>Texture Layout</h1>
+    <canvas id="mosaic" width="512" height="512" role="img" aria-label="Mosaic of mirrored pixel tiles"></canvas>
+    <div id="controls">
+      <label>Seed <input id="seed" type="number" min="0" max="65535" value="42" required></label>
+      <label>Grid density <input id="density" type="number" min="4" max="32" value="12" required></label>
+    </div>
+    <footer>Licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</footer>
+  </main>
+</body>
+</html>
