@@ -14,6 +14,10 @@ The canvas iterates `z = z² + c` from `z = 0` until the magnitude exceeds 2 or 
 | `zoom` | `2` | Positive half-width of the view. Smaller values show a closer view. |
 | `centerX` | `-1` | Real coordinate at the center |
 | `centerY` | `0` | Imaginary coordinate at the center, with positive values up |
+| `palette` | omitted | Send `"smooth"` for indigo, teal, and gold with a dark interior. |
+
+The smooth palette uses a [fractional escape count](https://linas.org/art-gallery/escape/smooth.html).
+Increasing the iteration limit reveals more points without recoloring points that already escaped.
 
 ## Texture Layout
 
