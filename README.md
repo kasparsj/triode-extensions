@@ -58,6 +58,33 @@ src(s0).out(o0);
 render(o0);
 ```
 
+## Fluid Blue
+
+Open the [Fluid Blue viewer](fluid-blue/) to watch blue and cyan dye curl through a moving flow. This Canvas 2D simulation carries dye across a grid with a periodic flow and adds a small amount of fresh dye to keep the pattern visible. Viscosity damps the smaller currents faster.
+
+The visual reference is `examples/fluid/fluid-blue.js` in `kasparsj/hy` at commit `a9f40c7af4563f07f337dada044c599a543d7c89`. [Pinned reference (requires repository access)](https://github.com/kasparsj/hy/blob/a9f40c7af4563f07f337dada044c599a543d7c89/examples/fluid/fluid-blue.js).
+
+The viewer starts with the same dye and flow every time. **Reset flow** returns to that start and keeps the selected speed and viscosity. Set Speed to 0 to pause and inspect the starting pattern after reset.
+
+| Parameter | Default | Effect |
+| --- | ---: | --- |
+| `speed` | `1` | Simulation speed from 0 to 2. At 0, the flow pauses. |
+| `viscosity` | `0.35` | Damping from 0 to 1. Higher values smooth the flow and weaken smaller currents as the simulation advances. |
+| `reset` | `0` | Set to 0 or 1. A change in either direction restores the same starting frame. |
+| `elapsed` | `0` | Elapsed seconds. Send increasing values at up to 30 Hz to animate the sketch. |
+
+Use the following cue in the Playground to reproduce the standalone defaults. Each connection starts from the same state and advances independently. The simulation drops elapsed time beyond four 30 Hz intervals in a single request to bound catch-up work after a stall.
+
+```js
+const start = performance.now();
+await s0.initExtension('https://kasparsj.github.io/triode-extensions/fluid-blue/', () => ({
+  speed: 1, viscosity: 0.35, reset: 0,
+  elapsed: Math.floor((performance.now() - start) * 0.03) / 30,
+}));
+src(s0).out(o0);
+render(o0);
+```
+
 ## Connect a sketch to Triode
 
 In the Playground, initialize a source slot with the URL of a hosted sketch. Then use that source like any other texture.
@@ -70,7 +97,7 @@ render(o0);
 
 The Playground runs the page in a sandboxed iframe and sends a `triode-extension-connect` message with a `MessagePort`. The sketch should accept that message from its parent window. On the port, the Playground sends `{ type: 'render', parameters }` with an object of scalar values. The sketch answers with `{ type: 'frame', bitmap }` and transfers the `ImageBitmap`, or sends `{ type: 'error', message }` if rendering fails.
 
-Mandelbrot and Waveform Scope return 640 × 480 frames. Texture Layout returns 512 × 512 frames. Each sketch answers valid requests in order and uses its defaults for omitted parameters. The Playground requests the first frame when the page loads and requests another when the parameter values change.
+Mandelbrot and Waveform Scope return 640 × 480 frames. Texture Layout and Fluid Blue return 512 × 512 frames. Each sketch answers valid requests in order and uses its defaults for omitted parameters. The Playground requests the first frame when the page loads and requests another when the parameter values change.
 
 ## License
 
