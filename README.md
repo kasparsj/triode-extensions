@@ -89,6 +89,24 @@ src(s0).out(o0);
 render(o0);
 ```
 
+## Image Palette
+
+Open the [Image Palette viewer](image-palette/) to extract colors from the included sunset illustration or a local image. The browser reads the selected file on your device. **Use sample** returns to the included image.
+
+| Parameter | Default | Effect |
+| --- | ---: | --- |
+| `swatchCount` | `5` | Requested number of swatches, from 2 to 20 inclusive. |
+
+Images are sampled in sRGB at up to 512 pixels on the longest side. Color Thief clusters the sampled colors in RGB and skips near-white pixels when other visible colors are available. Swatches run left to right from highest to lowest sampled population, with ties sorted by red, green, then blue. The same decoded image and count produce the same strip. Cluster averages can change when the count changes.
+
+Small images are sampled at their original size. Images with fewer colors can produce fewer swatches, including a single swatch for a solid image. If every cluster is empty, the first visible sampled pixel fills the strip. Files the browser cannot decode and images with no sampled pixel whose alpha is at least 125 out of 255 show a message and keep the last valid image and palette. To check a known input, pick [known-colors.png](image-palette/known-colors.png) at a count of 4 or higher. Its swatches are red `#df434c`, green `#309e75`, blue `#4966d3`, and gold `#e6ad3b`.
+
+Both the standalone viewer and the hosted sketch use the same extraction and draw an opaque 512 × 1 strip. Swatches divide the width at whole pixels. The hosted sketch always uses the included sample. To embed the sketch from a local server, allow cross-origin requests for its scripts and sample because the Playground iframe has a sandboxed origin.
+
+The technique follows the [hy example](https://github.com/kasparsj/hy/blob/a9f40c7af4563f07f337dada044c599a543d7c89/examples/three/tx-colorThief.js) and its [texture helper](https://github.com/kasparsj/hy/blob/a9f40c7af4563f07f337dada044c599a543d7c89/src/three/tx.js) (requires repository access). The sunset illustration and the test image are original to this sketch and use the repository license.
+
+The browser loads the [Color Thief 3.5.0 browser module](https://www.npmjs.com/package/colorthief/v/3.5.0) from this site. It uses its own [MIT license](image-palette/vendor/colorthief-3.5.0/LICENSE). The file is the package's `dist/index.browser.js` with the source map reference removed.
+
 ## Connect a sketch to Triode
 
 In the Playground, initialize a source slot with the URL of a hosted sketch. Then use that source like any other texture.
@@ -101,7 +119,7 @@ render(o0);
 
 The Playground runs the page in a sandboxed iframe and sends a `triode-extension-connect` message with a `MessagePort`. The sketch should accept that message from its parent window. On the port, the Playground sends `{ type: 'render', parameters }` with an object of scalar values. The sketch answers with `{ type: 'frame', bitmap }` and transfers the `ImageBitmap`, or sends `{ type: 'error', message }` if rendering fails.
 
-Mandelbrot and Waveform Scope return 640 × 480 frames. Texture Layout and Fluid Blue return 512 × 512 frames. Each sketch answers valid requests in order and uses its defaults for omitted parameters. The Playground requests the first frame when the page loads and requests another when the parameter values change.
+Mandelbrot and Waveform Scope return 640 × 480 frames. Texture Layout and Fluid Blue return 512 × 512 frames. Image Palette returns a 512 × 1 frame. Each sketch answers valid requests in order and uses its defaults for omitted parameters. The Playground requests the first frame when the page loads and requests another when the parameter values change.
 
 ## License
 

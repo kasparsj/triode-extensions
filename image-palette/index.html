@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image Palette · Triode Extensions</title>
+  <link rel="icon" href="data:,">
+  <script type="module" src="image-palette.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #171717;
+      color: #f2f1e9;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    body { margin: 0; }
+    main { max-width: 40rem; margin: 2rem auto; padding: 0 1.25rem; }
+    a { color: inherit; text-underline-offset: .25em; }
+    h1 { margin: 1rem 0; font: 400 clamp(2.5rem, 8vw, 4rem)/1 Georgia, serif; }
+    #source { width: auto; height: auto; max-width: 100%; max-height: 22rem; }
+    #palette { width: 100%; height: 3.5rem; image-rendering: pixelated; }
+    #controls { display: grid; gap: .75rem; margin: 1rem 0; }
+    #controls label { display: grid; gap: .25rem; }
+    input, button { font: inherit; }
+    input[type="range"] { width: 100%; margin: 0; accent-color: #69cde7; }
+    button {
+      justify-self: start;
+      border: 1px solid #6b6b67;
+      border-radius: .2rem;
+      padding: .5rem .65rem;
+      background: #252525;
+      color: inherit;
+      cursor: pointer;
+    }
+    #status { margin: 0; }
+    footer { margin-top: 1.75rem; color: #bebdb5; font-size: .875rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="../">Triode Extensions</a>
+    <h1>Image Palette</h1>
+    <canvas id="source" role="img" aria-label="Source image" hidden></canvas>
+    <div id="controls">
+      <label>Local image <input id="file" type="file" accept="image/*"></label>
+      <button id="useSample" type="button">Use sample</button>
+      <label><span>Swatch count <output id="count" for="swatchCount" aria-hidden="true">5</output></span>
+        <input id="swatchCount" type="range" min="2" max="20" value="5">
+      </label>
+    </div>
+    <canvas id="palette" width="512" height="1" role="img" aria-label="Extracted color palette" hidden></canvas>
+    <p id="status" role="status">Loading sample…</p>
+    <footer>Inspired by <a href="https://github.com/kasparsj/hy/blob/a9f40c7af4563f07f337dada044c599a543d7c89/examples/three/tx-colorThief.js">Image Palette in kasparsj/hy</a> (requires repository access). Licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</footer>
+  </main>
+</body>
+</html>
