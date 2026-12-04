@@ -36,6 +36,28 @@ src(s0).out(o0);
 render(o0);
 ```
 
+## Waveform Scope
+
+Open the [Waveform Scope viewer](waveform-scope/) to blend two sine waves. The horizontal axis spans one cycle of the base sine. The default trace averages that wave with a second sine at twice its frequency. Reset defaults restores the same trace.
+
+| Parameter | Default | Effect |
+| --- | ---: | --- |
+| `frequencyRatio` | `2` | Frequency of the second sine relative to the base sine, from 0.5 to 8 |
+| `mix` | `0.5` | Weight of the second sine, from 0 for only the base sine to 1 for only the second sine |
+| `phase` | `0` | Phase offset of the second sine, from 0 to 360 degrees |
+
+This Canvas 2D version follows the two-sine demonstration in `kasparsj/hy`, commit `a9f40c7af4563f07f337dada044c599a543d7c89`, [`examples/scope.js` lines 20–27](https://github.com/kasparsj/hy/blob/a9f40c7af4563f07f337dada044c599a543d7c89/examples/scope.js#L20-L27). It draws the trace over opaque black so the texture can be added to feedback in Triode.
+
+In the Playground, reproduce the default trace with the same texture the feedback preset uses.
+
+```js
+await s0.initExtension('https://kasparsj.github.io/triode-extensions/waveform-scope/', () => ({
+  frequencyRatio: 2, mix: 0.5, phase: 0,
+}));
+src(s0).out(o0);
+render(o0);
+```
+
 ## Connect a sketch to Triode
 
 In the Playground, initialize a source slot with the URL of a hosted sketch. Then use that source like any other texture.
@@ -48,7 +70,7 @@ render(o0);
 
 The Playground runs the page in a sandboxed iframe and sends a `triode-extension-connect` message with a `MessagePort`. The sketch should accept that message from its parent window. On the port, the Playground sends `{ type: 'render', parameters }` with an object of scalar values. The sketch answers with `{ type: 'frame', bitmap }` and transfers the `ImageBitmap`, or sends `{ type: 'error', message }` if rendering fails.
 
-Mandelbrot returns 640 × 480 frames and Texture Layout returns 512 × 512 frames. Each sketch answers valid requests in order and uses its defaults for omitted parameters. The Playground requests the first frame when the page loads and requests another when the parameter values change.
+Mandelbrot and Waveform Scope return 640 × 480 frames. Texture Layout returns 512 × 512 frames. Each sketch answers valid requests in order and uses its defaults for omitted parameters. The Playground requests the first frame when the page loads and requests another when the parameter values change.
 
 ## License
 
