@@ -13,11 +13,40 @@
     centerY: Number.isFinite,
   };
 
-  function draw(context, { iterations, zoom, centerX, centerY }) {
+  const smoothStops = [
+    [13, 22, 56], [20, 66, 94], [23, 109, 115], [80, 161, 150],
+    [155, 197, 149], [229, 198, 122], [193, 124, 75], [13, 22, 56],
+  ];
+
+  function writeSmoothColor(pixels, offset, count, x, y, real, imaginary) {
+    let magnitudeSquared = x * x + y * y;
+    // Two more steps usually move the orbit far enough out for a smoother estimate.
+    for (let extra = 0; extra < 2 && magnitudeSquared < 256; extra += 1) {
+      const nextX = x * x - y * y + real;
+      y = 2 * x * y + imaginary;
+      x = nextX;
+      magnitudeSquared = x * x + y * y;
+      count += 1;
+    }
+
+    // Use fixed colors along the fractional escape count, independent of the iteration limit.
+    const escape = count + 1 - Math.log2(Math.log(Math.min(magnitudeSquared, Number.MAX_VALUE)) / 2);
+    const cycle = smoothStops.length - 1;
+    const position = escape < 32 ? Math.max(0, escape) * cycle / 32 : ((escape - 32) / 8) % cycle;
+    const stop = Math.floor(position);
+    const mix = position - stop;
+    for (let channel = 0; channel < 3; channel += 1) {
+      const start = smoothStops[stop][channel];
+      pixels[offset + channel] = start + (smoothStops[stop + 1][channel] - start) * mix;
+    }
+  }
+
+  function draw(context, { iterations, zoom, centerX, centerY, palette }) {
     const { width, height } = context.canvas;
     const image = context.createImageData(width, height);
     const pixels = image.data;
     const step = zoom / (width / 2);
+    const smooth = palette === 'smooth';
     const shades = new Uint8Array(iterations + 1);
     for (let count = 1; count <= iterations; count += 1) {
       shades[count] = Math.round(12 + 218 * Math.sqrt(count / iterations));
@@ -30,6 +59,7 @@
       for (let column = 0; column < width; column += 1) {
         const real = centerX + (column + 0.5 - width / 2) * step;
         let shade = 255;
+        let colored = false;
 
         // The main cardioid and the period-two bulb are inside the set.
         const fromCusp = real - 0.25;
@@ -49,15 +79,28 @@
             xSquared = x * x;
             ySquared = y * y;
             if (xSquared + ySquared > 4) {
-              shade = shades[count];
+              if (smooth) {
+                writeSmoothColor(pixels, offset, count, x, y, real, imaginary);
+                colored = true;
+              } else {
+                shade = shades[count];
+              }
               break;
             }
           }
         }
 
-        pixels[offset] = shade;
-        pixels[offset + 1] = shade;
-        pixels[offset + 2] = shade;
+        if (smooth) {
+          if (!colored) {
+            pixels[offset] = 8;
+            pixels[offset + 1] = 13;
+            pixels[offset + 2] = 26;
+          }
+        } else {
+          pixels[offset] = shade;
+          pixels[offset + 1] = shade;
+          pixels[offset + 2] = shade;
+        }
         pixels[offset + 3] = 255;
         offset += 4;
       }
