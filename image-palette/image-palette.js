@@ -99,14 +99,25 @@ window.addEventListener('message', event => {
   port.onmessage = ({ data }) => {
     if (data?.type !== 'render') return;
     queue = queue.then(async () => {
+      const { input, requestId } = data;
+      const reply = requestId === undefined ? {} : { requestId };
+      let bitmap;
       try {
         const count = readSwatchCount(data.parameters);
-        renderPalette(context, await loadSample(), count);
-        const bitmap = await createImageBitmap(canvas);
-        port.postMessage({ type: 'frame', bitmap }, [bitmap]);
+        if (input !== undefined && !(input instanceof ImageBitmap)) {
+          throw new TypeError('Expected an input ImageBitmap.');
+        }
+        renderPalette(context, input === undefined ? await loadSample() : input, count);
+        bitmap = await createImageBitmap(canvas);
+        port.postMessage({ ...reply, type: 'frame', bitmap }, [bitmap]);
+        bitmap = undefined;
       } catch (error) {
-        port.postMessage({ type: 'error', message: error.message });
+        port.postMessage({ ...reply, type: 'error', message: error.message });
+      } finally {
+        if (input instanceof ImageBitmap) input.close();
+        bitmap?.close();
       }
     });
   };
+  if (event.data.input === true) port.postMessage({ type: 'ready' });
 });
