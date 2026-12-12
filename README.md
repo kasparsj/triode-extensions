@@ -101,7 +101,25 @@ Images are sampled in sRGB at up to 512 pixels on the longest side. Color Thief 
 
 Small images are sampled at their original size. Images with fewer colors can produce fewer swatches, including a single swatch for a solid image. If every cluster is empty, the first visible sampled pixel fills the strip. Files the browser cannot decode and images with no sampled pixel whose alpha is at least 125 out of 255 show a message and keep the last valid image and palette. To check a known input, pick [known-colors.png](image-palette/known-colors.png) at a count of 4 or higher. Its swatches are red `#df434c`, green `#309e75`, blue `#4966d3`, and gold `#e6ad3b`.
 
-Both the standalone viewer and the hosted sketch use the same extraction and draw an opaque 512 × 1 strip. Swatches divide the width at whole pixels. The hosted sketch always uses the included sample. To embed the sketch from a local server, allow cross-origin requests for its scripts and sample because the Playground iframe has a sandboxed origin.
+Both the standalone viewer and the hosted sketch use the same extraction and draw an opaque 512 × 1 strip. Swatches divide the width at whole pixels. The hosted sketch extracts from the input bitmap when supplied and uses the included sample otherwise. The standalone viewer opens at the same URL with its upload and sample controls.
+
+For local review, check out the candidate Playground and Extensions branches side by side. From Playground, run `git submodule update --init` and `npm ci`. Start the Playground with `npm run dev -- --port 8772` and serve the Extensions checkout from a second terminal.
+
+```sh
+./node_modules/.bin/vite ../triode-extensions --host 127.0.0.1 --port 8773 --strictPort --cors
+```
+
+The iframe has an opaque origin, so the Extensions server must allow cross-origin requests for its scripts and sample. Open [Image Palette standalone](http://127.0.0.1:8773/image-palette/) or paste this cue into the [local Playground](http://127.0.0.1:8772/) and run the whole editor buffer with Ctrl+Shift+Enter.
+
+```js
+await s0.initExtension('http://127.0.0.1:8773/image-palette/', () => ({ swatchCount: 2 }), { input: o1 });
+const split = () => gradient(0).r().thresh(0.4, 0);
+solid(1, 0, 0).mask(split()).add(solid(0, 1, 0).mask(split().invert())).out(o1);
+src(s0).out(o0);
+render(o0);
+```
+
+Run another cue that writes a different pattern to `o1`. The open connection updates the strip with the same swatch-count setting. Remove the third argument and run the initialization again to see the bundled sample.
 
 The technique follows the [hy example](https://github.com/kasparsj/hy/blob/a9f40c7af4563f07f337dada044c599a543d7c89/examples/three/tx-colorThief.js) and its [texture helper](https://github.com/kasparsj/hy/blob/a9f40c7af4563f07f337dada044c599a543d7c89/src/three/tx.js) (requires repository access). The sunset illustration and the test image are original to this sketch and use the repository license.
 
@@ -119,7 +137,13 @@ render(o0);
 
 The Playground runs the page in a sandboxed iframe and sends a `triode-extension-connect` message with a `MessagePort`. The sketch should accept that message from its parent window. On the port, the Playground sends `{ type: 'render', parameters }` with an object of scalar values. The sketch answers with `{ type: 'frame', bitmap }` and transfers the `ImageBitmap`, or sends `{ type: 'error', message }` if rendering fails.
 
-Mandelbrot and Waveform Scope return 640 × 480 frames. Texture Layout and Fluid Blue return 512 × 512 frames. Image Palette returns a 512 × 1 frame. Each sketch answers valid requests in order and uses its defaults for omitted parameters. The Playground requests the first frame when the page loads and requests another when the parameter values change.
+Mandelbrot and Waveform Scope return 640 × 480 frames. Texture Layout and Fluid Blue return 512 × 512 frames. Image Palette returns a 512 × 1 frame. Each sketch answers valid requests in order and uses its defaults for omitted parameters. With scalar parameters alone, the Playground requests the first frame when the page loads and requests another when the values change.
+
+For a bound output, the connection message includes `input: true`. Reply with `{ type: 'ready' }` on the port so the cue can publish. Each render request includes an `input` ImageBitmap and a `requestId`. Close the input bitmap after use and echo `requestId` in the frame or error reply. The host samples only the bound output after cue publication. It limits input to a 256-pixel longest side and makes at most 10 requests per second, with one request in flight.
+
+## Follow-up
+
+Fluid Mandala is the next extension. Continuous input needs separate qualification at 256² and 512² pixels. The reference implementation is [fluid-mandala.js](https://github.com/kasparsj/hy/blob/a9f40c7af4563f07f337dada044c599a543d7c89/examples/fluid/fluid-mandala.js) with its [fluid pass shader](https://github.com/kasparsj/hy/blob/a9f40c7af4563f07f337dada044c599a543d7c89/src/shaders/fluid/fluidPass.frag).
 
 ## License
 
